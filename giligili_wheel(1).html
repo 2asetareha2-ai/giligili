@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گیلیگیلی 🎀</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at top,#243b68,#090b18 65%);color:#fff;font-family:Tahoma,Arial,sans-serif;overflow-x:hidden}
+.wrap{width:min(560px,100%);text-align:center;position:relative}.stars{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#ffb7df 1px,transparent 1px);background-size:47px 47px,83px 83px;background-position:0 0,20px 30px;opacity:.35;animation:twinkle 3s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.75}}h1{font-size:clamp(30px,7vw,46px);margin:8px 0;color:#ffb6df;text-shadow:0 0 20px #ff5db5}p{color:#d9e3ff}
+.wheelbox{position:relative;width:min(88vw,430px);aspect-ratio:1;margin:24px auto}
+canvas{width:100%;height:100%;filter:drop-shadow(0 10px 24px #0009)}
+.pointer{position:absolute;z-index:2;top:-8px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:36px solid #fff;filter:drop-shadow(0 3px 4px #000)}
+button{border:0;border-radius:999px;padding:14px 34px;font-size:19px;font-weight:bold;background:linear-gradient(90deg,#ff8fc9,#8fb8ff);color:#101426;cursor:pointer;box-shadow:0 7px 25px #ff83c955}
+button:disabled{opacity:.6;cursor:default}.result{min-height:64px;margin:18px auto;padding:14px;border:1px solid #ffffff35;border-radius:18px;background:#ffffff10;font-size:19px;color:#ffd2eb}
+.small{font-size:12px;color:#aab8d7}
+</style>
+</head>
+<body><div class="stars"></div><main class="wrap">
+<h1>گیلیگیلی 🎀</h1><p>بچرخون ببین شانست چی میگه! ✨</p>
+<div class="wheelbox"><div class="pointer"></div><canvas id="wheel" width="900" height="900"></canvas></div>
+<button id="spin">بچرخون! 💗</button>
+<div class="result" id="result">منتظر جایزه‌ات باش... 🌟</div>
+<div class="small">ساخته شده با کلی ستاره و ذوق 💙</div>
+</main>
+<script>
+const prizes=[
+"میمی از طرف من 😂","بوس کنم 😘","بغلت کنم 🫂","تماس صوتی دونفره 🎧",
+"انتخاب اسم مستعار برای یک روز 😈","۱۰ تا پیام عاشقانه از طرف من 💌",
+"سورپرایز با یه عکس بامزه از طرف تو 📸","آهنگ مخصوص از طرف من 🎶",
+"نامه مخفی از طرف تو 💗","یک ساعت توجه کامل و بدون حواس‌پرتی از طرف تو ❤️",
+"شانس دوباره 🎰","اعتراف ممنوعه 🤭","یک دقیقه لوس‌بازی از طرف تو 😂"
+];
+const canvas=document.getElementById('wheel'),ctx=canvas.getContext('2d'),n=prizes.length;
+const colors=['#263b68','#e978b7','#111827','#7fa8e8','#bd5b9c','#263b68','#e978b7','#111827','#7fa8e8','#bd5b9c','#263b68','#e978b7','#111827'];
+let rotation=0,busy=false;
+function draw(){
+ const c=450,r=420,step=2*Math.PI/n;ctx.clearRect(0,0,900,900);
+ prizes.forEach((p,i)=>{let a=rotation+i*step-Math.PI/2;
+ ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,a,a+step);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+ ctx.save();ctx.translate(c,c);ctx.rotate(a+step/2);ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 25px Tahoma';ctx.shadowColor='#000';ctx.shadowBlur=4;
+ let txt=p.length>28?p.slice(0,26)+'…':p;ctx.fillText(txt,r-25,9);ctx.restore();});
+ ctx.beginPath();ctx.arc(c,c,62,0,Math.PI*2);ctx.fillStyle='#f6b6dc';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.stroke();ctx.fillStyle='#17213a';ctx.font='bold 32px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🎀',c,c);
+}
+draw();
+document.getElementById('spin').addEventListener('click',()=>{
+ if(busy)return;busy=true;const btn=document.getElementById('spin'),out=document.getElementById('result');btn.disabled=true;out.textContent='داره می‌چرخه... ✨';
+ const winner=Math.floor(Math.random()*n),step=2*Math.PI/n;
+ const target=-(winner+.5)*step+Math.PI/2;
+ const current=((rotation%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+ let delta=((target-current)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)+Math.PI*2*6;
+ const start=performance.now(),duration=4800,initial=rotation;
+ function frame(now){let t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,4);rotation=initial+delta*ease;draw();
+ if(t<1)requestAnimationFrame(frame);else{busy=false;btn.disabled=false;out.textContent='🎉 جایزه‌ات: '+prizes[winner];if(winner===10)btn.textContent='یه بار دیگه! 🎰';else btn.textContent='دوباره بچرخون 💗';}}
+ requestAnimationFrame(frame);
+});
+</script></body></html>
